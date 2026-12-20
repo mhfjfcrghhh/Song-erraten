@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Errate den Song</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#0e0e10;--card:#18181c;--bd:#2a2a31;--tx:#f2f2f5;--mu:#8b8b98;--ac:#1ed760;--bad:#ff5a5f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:22px;text-align:center;margin:6px 0 16px;letter-spacing:.02em}
+h1 span{color:var(--ac)}
+.lab{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 8px}
+.grid{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:11px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px;cursor:pointer}
+.chip.on{background:var(--ac);color:#06210f;border-color:var(--ac);font-weight:700}
+button.main{width:100%;margin-top:22px;padding:15px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:var(--ac);color:#06210f;cursor:pointer}
+button.main:disabled{opacity:.4}
+button.sec{padding:13px;font-size:15px;font-weight:600;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+.hide{display:none}
+.top{display:flex;justify-content:space-between;color:var(--mu);font-size:14px;margin-bottom:12px}
+.slots{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.slot{height:40px;border:1px solid var(--bd);border-radius:8px;display:flex;align-items:center;padding:0 12px;font-size:14px;color:var(--mu);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.slot.cur{border-color:var(--ac)}
+.slot.x{color:var(--bad)}
+.bar{position:relative;height:10px;background:var(--card);border-radius:6px;overflow:hidden;margin:6px 0 8px;border:1px solid var(--bd)}
+.unl{position:absolute;left:0;top:0;bottom:0;background:#2e5a3f}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--ac);width:0}
+.mk{position:absolute;top:0;bottom:0;width:2px;background:var(--bg)}
+.tm{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;margin-bottom:14px}
+#play{display:block;margin:6px auto 16px;width:76px;height:76px;border-radius:50%;border:0;background:var(--ac);color:#06210f;font-size:30px;cursor:pointer}
+input{width:100%;font-size:16px;padding:14px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);outline:none}
+input:focus{border-color:var(--ac)}
+#sug div{padding:12px;border-bottom:1px solid var(--bd);background:var(--card);cursor:pointer}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1}
+.res{text-align:center}
+.res img{width:150px;height:150px;border-radius:12px;background:var(--card)}
+.big{font-size:44px;font-weight:800}
+.msg{color:var(--mu);text-align:center;padding:18px 0}
+textarea{width:100%;font-size:15px;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-family:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>🎧 <span>Errate</span> den Song</h1>
+
+<section id="menu">
+<div class="lab">Sprachen (mehrere möglich)</div>
+<div class="grid" id="cats"></div>
+<div class="lab" id="glab">Genre</div>
+<div class="grid" id="gens"></div>
+<div id="cust" class="hide"><p class="msg" style="padding:8px 0 4px;text-align:left;font-size:13px">Eine Zeile pro Song:<br>Titel - Interpret | Link | Startsekunde (optional)<br>Link: YouTube, SoundCloud oder Spotify-Track. Ohne Link wird der Song über iTunes gesucht.</p><textarea id="ct" rows="5" placeholder="Awful Things - Lil Peep | https://youtu.be/XXXXXXXXXXX | 30"></textarea></div>
+<div class="lab">Modus</div>
+<div class="grid" id="diffs"></div>
+<p class="msg" id="info"></p>
+<button class="main" id="go">Spiel starten</button>
+<p class="msg" id="best"></p>
+</section>
+
+<section id="game" class="hide">
+<div class="top"><span id="rd"></span><span id="sc"></span></div>
+<div id="load" class="msg hide">Song wird geladen …</div>
+<div id="ui" class="hide">
+<div class="slots" id="slots"></div>
+<div class="bar" id="bar"><div class="unl" id="unl"></div><div class="fill" id="fill"></div></div>
+<div class="tm"><span>0:00</span><span id="tot"></span></div>
+<button id="play" aria-label="Abspielen">▶</button>
+<input id="in" placeholder="Song oder Interpret suchen …" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div id="sug"></div>
+<div class="row"><button class="sec" id="skip"></button><button class="sec" id="guess" style="background:var(--ac);color:#06210f;border:0">Raten</button></div>
+</div>
+<div id="rev" class="res hide"></div>
+</section>
+
+<section id="end" class="res hide"></section>
+</main>
+<script>
+function P(s,c,l,g){return s.split("|").map(function(x){var a=x.split("~");return{t:a[0],a:a[1],c:c,l:l,g:g}})}
+var ALL=[].concat(
+P("Die da!?!~Die Fantastischen Vier|Sie ist weg~Die Fantastischen Vier|MfG~Die Fantastischen Vier|Tag am Meer~Die Fantastischen Vier|Jein~Fettes Brot|Emanuela~Fettes Brot|Nordisch by Nature~Fettes Brot|Schwule Mädchen~Fettes Brot|Mein Block~Sido|Mama ist stolz~Sido|Fuffies im Club~Sido|Electro Ghetto~Bushido|Weck mich auf~Samy Deluxe|Fremd im eigenen Land~Advanced Chemistry|Neue Deutsche Welle~Fler","de","de","Deutschrap alt"),
+P("Roller~Apache 207|Wieso tust du dir das an~Apache 207|Cherry Lady~Capital Bra|Berlin lebt~Capital Bra|Palmen aus Plastik~RAF Camora|Chabos wissen wer der Babo ist~Haftbefehl|Hobby Hobby~Mero|Baller los~Mero|Kein Plan~Loredana|Party Sahne~Ski Aggu|Erfolg ist kein Glück~Kontra K|Easy~Cro|Einmal um die Welt~Cro|Lila Wolken~Marteria|Kids~Marteria|Remmidemmi~Deichkind|Bück dich hoch~Deichkind|Du bist Boss~Kollegah|Im Ascheregen~Casper","de","de","Deutschrap neu"),
+P("Atemlos durch die Nacht~Helene Fischer|Phänomen~Helene Fischer|Du hast mich 1000 Mal belogen~Andrea Berg|Santa Maria~Roland Kaiser|Dich zu lieben~Roland Kaiser|Hello Again~Howard Carpendale|Ti Amo~Howard Carpendale|Verlieben verloren vergessen verzeihn~Wolfgang Petry|Wahnsinn~Wolfgang Petry|Aber bitte mit Sahne~Udo Jürgens|Griechischer Wein~Udo Jürgens|Ein bisschen Spaß muss sein~Roberto Blanco|Hulapalu~Andreas Gabalier|I sing a Liad für di~Andreas Gabalier|Verdammt ich lieb dich~Matthias Reim|Ein Stern~DJ Ötzi|Anton aus Tirol~DJ Ötzi|Ein Bett im Kornfeld~Jürgen Drews|Ein bisschen Frieden~Nicole|Anita~Costa Cordalis|Layla~DJ Robin & Schürze|Orange Trägerin~Mickie Krause","de","de","Schlager"),
+P("99 Luftballons~Nena|Irgendwie Irgendwo Irgendwann~Nena|Major Tom~Peter Schilling|Du hast~Rammstein|Sonne~Rammstein|Ich will~Rammstein|Auf uns~Andreas Bourani|Skandal im Sperrbezirk~Spider Murphy Gang|Rock Me Amadeus~Falco|Der Kommissar~Falco|Cordula Grün~Josh.|Dieser Weg~Xavier Naidoo|Haus am See~Peter Fox|Alles neu~Peter Fox|Westerland~Die Ärzte|Schrei nach Liebe~Die Ärzte|Männer~Herbert Grönemeyer|Bochum~Herbert Grönemeyer|Tage wie diese~Die Toten Hosen|Lieblingsmensch~Namika|Nur ein Wort~Wir sind Helden|Symphonie~Silbermond|Durch den Monsun~Tokio Hotel|Perfekte Welle~Juli|Au revoir~Mark Forster|Vom selben Stern~Ich + Ich|Über sieben Brücken musst du gehn~Peter Maffay","de","de","Pop & Rock"),
+P("Shape of You~Ed Sheeran|Perfect~Ed Sheeran|Thinking Out Loud~Ed Sheeran|Blinding Lights~The Weeknd|Rolling in the Deep~Adele|Someone Like You~Adele|Uptown Funk~Mark Ronson|Bad Guy~Billie Eilish|Levitating~Dua Lipa|Shake It Off~Taylor Swift|Anti-Hero~Taylor Swift|Cruel Summer~Taylor Swift|Happy~Pharrell Williams|Umbrella~Rihanna|Poker Face~Lady Gaga|As It Was~Harry Styles|Flowers~Miley Cyrus|Dance Monkey~Tones and I|Sorry~Justin Bieber|Roar~Katy Perry|Firework~Katy Perry|Titanium~David Guetta|drivers license~Olivia Rodrigo|Espresso~Sabrina Carpenter|Die With A Smile~Lady Gaga","us","en","Pop"),
+P("Smells Like Teen Spirit~Nirvana|Livin' on a Prayer~Bon Jovi|Sweet Child O' Mine~Guns N' Roses|Welcome to the Jungle~Guns N' Roses|Seven Nation Army~The White Stripes|Mr. Brightside~The Killers|Viva la Vida~Coldplay|Wonderwall~Oasis|Believer~Imagine Dragons|Numb~Linkin Park|In the End~Linkin Park|Back in Black~AC/DC|Highway to Hell~AC/DC|Enter Sandman~Metallica|Zombie~The Cranberries|Creep~Radiohead|Basket Case~Green Day|Boulevard of Broken Dreams~Green Day|Do I Wanna Know~Arctic Monkeys|Teenage Dirtbag~Wheatus|Bring Me to Life~Evanescence|Sex on Fire~Kings of Leon|Chop Suey~System of a Down","us","en","Rock"),
+P("Lose Yourself~Eminem|Without Me~Eminem|Stan~Eminem|In Da Club~50 Cent|Juicy~The Notorious B.I.G.|California Love~2Pac|Gold Digger~Kanye West|Stronger~Kanye West|HUMBLE.~Kendrick Lamar|God's Plan~Drake|Hotline Bling~Drake|SICKO MODE~Travis Scott|Old Town Road~Lil Nas X|Rockstar~Post Malone|Sunflower~Post Malone|Mask Off~Future|Bad and Boujee~Migos|Gangsta's Paradise~Coolio|Still D.R.E.~Dr. Dre|Empire State of Mind~Jay-Z","us","en","Hip-Hop"),
+P("Star Shopping~Lil Peep|Awful Things~Lil Peep|Save That Shit~Lil Peep|Benz Truck~Lil Peep|The Brightside~Lil Peep|Cobain~Lil Peep|Spotlight~Lil Peep|Lucid Dreams~Juice WRLD|All Girls Are the Same~Juice WRLD|Robbery~Juice WRLD|Legends~Juice WRLD|SAD!~XXXTENTACION|Jocelyn Flores~XXXTENTACION|Changes~XXXTENTACION|Look at Me!~XXXTENTACION|XO Tour Llif3~Lil Uzi Vert|Just Wanna Rock~Lil Uzi Vert|Circles~Post Malone|Ransom~Lil Tecca|Self Care~Mac Miller|Without You~The Kid LAROI","us","en","Emo-Rap & Cloud"),
+P("Take On Me~a-ha|Africa~Toto|Sweet Dreams~Eurythmics|Every Breath You Take~The Police|Billie Jean~Michael Jackson|Thriller~Michael Jackson|Beat It~Michael Jackson|Girls Just Want to Have Fun~Cyndi Lauper|Like a Prayer~Madonna|Vogue~Madonna|Never Gonna Give You Up~Rick Astley|Don't You Want Me~The Human League|Total Eclipse of the Heart~Bonnie Tyler|Eye of the Tiger~Survivor|Wake Me Up Before You Go-Go~Wham!|Wannabe~Spice Girls|...Baby One More Time~Britney Spears|Livin' la Vida Loca~Ricky Martin|I Want It That Way~Backstreet Boys|No Scrubs~TLC|Mambo No. 5~Lou Bega|Barbie Girl~Aqua|What Is Love~Haddaway|Smooth~Santana","us","en","80er & 90er"),
+P("Bohemian Rhapsody~Queen|Don't Stop Me Now~Queen|Stairway to Heaven~Led Zeppelin|Hotel California~Eagles|Hey Jude~The Beatles|Let It Be~The Beatles|Yesterday~The Beatles|Imagine~John Lennon|Dancing Queen~ABBA|Rocket Man~Elton John|Superstition~Stevie Wonder|I Will Survive~Gloria Gaynor|Stayin' Alive~Bee Gees|Satisfaction~The Rolling Stones|Sweet Caroline~Neil Diamond","us","en","Klassiker 60er & 70er"),
+P("Lemon~Kenshi Yonezu|Flamingo~Kenshi Yonezu|Pretender~Official HIGE DANdism|Subtitle~Official HIGE DANdism|Yoru ni Kakeru~YOASOBI|Usseewa~Ado|Odo~Ado|Marigold~Aimyon|Dried Flower~Yuuri|Habit~SEKAI NO OWARI|Dragon Night~SEKAI NO OWARI|Sparkle~RADWIMPS|Zenzenzense~RADWIMPS","us","jp","J-Pop"),
+P("Idol~YOASOBI|Kaibutsu~YOASOBI|Gurenge~LiSA|Crossing Field~LiSA|Kaikai Kitan~Eve|Kick Back~Kenshi Yonezu|Peace Sign~Kenshi Yonezu|Shinzou wo Sasageyo~Linked Horizon|A Cruel Angel's Thesis~Yoko Takahashi|Unravel~TK from Ling tosite sigure|Blue Bird~Ikimono-gakari|Silhouette~KANA-BOON|Specialz~King Gnu|Again~YUI|Tank!~The Seatbelts|We Are!~Hiroshi Kitadani|Inferno~Mrs. GREEN APPLE|Zankyosanka~Aimer","us","jp","Anime"),
+P("Sukiyaki~Kyu Sakamoto|First Love~Utada Hikaru|Automatic~Utada Hikaru|Sakura~Ikimono-gakari|Tsunami~Southern All Stars|Cherry~Spitz|Robinson~Spitz|Sekai ni Hitotsu dake no Hana~SMAP","us","jp","Klassiker"),
+P("Despacito~Luis Fonsi|Hips Don't Lie~Shakira|Waka Waka~Shakira|Macarena~Los del Río|Bamboléo~Gipsy Kings|Bailando~Enrique Iglesias|Danza Kuduro~Don Omar|Gasolina~Daddy Yankee|Vivir mi vida~Marc Anthony|Dákiti~Bad Bunny|Tití Me Preguntó~Bad Bunny|Mi Gente~J Balvin|La Camisa Negra~Juanes","us","xw","Latin"),
+P("Gangnam Style~PSY|Dynamite~BTS|Butter~BTS|Boy With Luv~BTS|How You Like That~BLACKPINK|DDU-DU DDU-DU~BLACKPINK|Kill This Love~BLACKPINK|Super Shy~NewJeans|Hype Boy~NewJeans|Love Dive~IVE|Gee~Girls' Generation|Fantastic Baby~BIGBANG|Spicy~aespa","us","xw","K-Pop"),
+P("La Vie en Rose~Edith Piaf|Je ne regrette rien~Edith Piaf|Alors on danse~Stromae|Papaoutai~Stromae|Formidable~Stromae|Je veux~Zaz|Volare~Domenico Modugno|Azzurro~Adriano Celentano|L'italiano~Toto Cutugno|Felicità~Al Bano & Romina Power|Zitti e buoni~Måneskin|Dragostea Din Tei~O-Zone","us","xw","Frankreich & Italien")
+);
+ALL=ALL.filter(function(s){return s.t!=="Dragostea Din Tei"});
+var FR=["La Vie en Rose","Je ne regrette rien","Alors on danse","Papaoutai","Formidable","Je veux"];
+ALL.forEach(function(s){if(s.l==="xw"){s.l=s.g==="Latin"?"es":s.g==="K-Pop"?"ko":FR.indexOf(s.t)>-1?"fr":"it";if(s.l==="fr"||s.l==="it")s.g="Hits"}});
+var LANGS={"🇩🇪 Deutsch":"de","🇬🇧 Englisch":"en","🇪🇸 Spanisch":"es","🇯🇵 Japanisch":"jp","🇰🇷 Koreanisch":"ko","🇫🇷 Französisch":"fr","🇮🇹 Italienisch":"it","✏️ Eigene Songs":"x"};
+var sel={de:1,en:1};
+function kind(u){var m;if(m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/))return{k:"yt",id:m[1]};if(/soundcloud\.com\//.test(u))return{k:"sc",u:u};if(m=u.match(/spotify\.com\/(?:intl-[a-z]+\/)?track\/(\w+)/))return{k:"sp",id:m[1]};return null}
+function custom(){var o=[];($("ct").value||"").split("\n").forEach(function(l){var p=l.split("|"),a=p[0].split(/\s+[–-]\s+|~/);if(a.length>1&&a[0].trim()&&a[1].trim()){var s={t:a[0].trim(),a:a[1].trim(),c:"us",l:"x",g:"c",st:Math.max(0,+(p[2]||0)||0)},k=p[1]?kind(p[1].trim()):null;if(k)for(var x in k)s[x]=k[x];o.push(s)}});return o}
+function getPool(){var lib=Object.keys(sel).filter(function(k){return sel[k]&&k!=="x"});var p=ALL.filter(function(s){return lib.indexOf(s.l)>-1&&(gen==="Alle"||lib.length>1||s.g===gen)});if(sel.x)p=p.concat(custom());return p}
+function selKey(){return Object.keys(sel).filter(function(k){return sel[k]}).sort().join("+")+"|"+gen}
+var pend=null,cur,yt,sc,sp,ex=document.createElement("div");
+ex.style.cssText="position:fixed;left:-500px;top:0;width:300px;height:200px;opacity:0;pointer-events:none";document.body.appendChild(ex);
+function fire(){var f=pend;pend=null;if(f)f()}
+function loadJS(u,ok,bad){var s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=bad;document.body.appendChild(s)}
+function prep(s,cb){var d=false,c=function(v){if(!d){d=true;cb(v)}};cur=c;setTimeout(function(){c(false)},12000);
+if(s.k==="yt"){if(yt){yt.cueVideoById({videoId:s.id,startSeconds:s.st});setTimeout(function(){c(true)},800)}else{window.onYouTubeIframeAPIReady=function(){var e=document.createElement("div");ex.appendChild(e);yt=new YT.Player(e,{width:200,height:200,videoId:s.id,playerVars:{playsinline:1},events:{onReady:function(){cur(true)},onError:function(){cur(false)},onStateChange:function(v){if(v.data===1)fire()}}})};loadJS("https://www.youtube.com/iframe_api",null,function(){c(false)})}}
+else if(s.k==="sc"){var go=function(){if(!sc){var f=document.createElement("iframe");f.allow="autoplay";f.width=300;f.height=166;f.src="https://w.soundcloud.com/player/?url="+encodeURIComponent(s.u);ex.appendChild(f);sc=SC.Widget(f);sc.bind(SC.Widget.Events.READY,function(){cur(true)});sc.bind(SC.Widget.Events.PLAY,fire);sc.bind(SC.Widget.Events.ERROR,function(){cur(false)})}else sc.load(s.u,{auto_play:false,callback:function(){cur(true)}})};typeof SC!=="undefined"?go():loadJS("https://w.soundcloud.com/player/api.js",go,function(){c(false)})}
+else{var u="spotify:track:"+s.id;if(sp){sp.loadUri(u);setTimeout(function(){c(true)},1500)}else{window.onSpotifyIframeApiReady=function(A){var e=document.createElement("div");ex.appendChild(e);A.createController(e,{uri:u,width:300,height:152},function(k){sp=k;k.addListener("ready",function(){cur(true)});k.addListener("playback_update",function(v){if(v.data&&!v.data.isPaused)fire()})})};loadJS("https://open.spotify.com/embed/iframe-api/v1",null,function(){c(false)})}}}
+function playExt(len,s){pend=function(){startTimer(len)};if(s.k==="yt"){yt.seekTo(s.st,true);yt.playVideo()}else if(s.k==="sc"){sc.seekTo(s.st*1000);sc.play()}else{sp.seek(s.st);sp.play()}}
+function stopExt(){pend=null;if(!song||!song.k)return;try{if(song.k==="yt")yt.pauseVideo();else if(song.k==="sc")sc.pause();else sp.pause()}catch(e){}}
+var DIFFS={"Super leicht":[3,6,10,20,30],"Leicht":[1,3,6,10,15],"Mittel":[0.5,1,5,10],"Schwer":[0.5,1,3,5],"Super schwer":[0.25,0.5,1,2],"Experte":[0.2,0.5,1]};
+var $=function(i){return document.getElementById(i)};
+var N=function(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")};
+var cat="🌍 Weltsprache",diff="Mittel",gen="Alle",pool,st,queue,qi,rnd,score,song,stage,slots,done,timer,raf,tries;
+var aud=new Audio();aud.preload="auto";
+function chips(id,obj,get,set){var el=$(id);el.innerHTML="";Object.keys(obj).forEach(function(k){var b=document.createElement("button");b.className="chip"+(get()===k?" on":"");b.textContent=k;b.onclick=function(){set(k);chips(id,obj,get,set);info()};el.appendChild(b)})}
+function info(){var s=DIFFS[diff];$("info").textContent="Schnipsel: "+s.join(" s → ")+" s"+(diff==="Experte"?" · ohne Vorschläge":"");var b=0;try{b=+localStorage.getItem("b|"+selKey()+"|"+diff)||0}catch(e){}$("best").textContent=b?"Rekord: "+b+" Punkte":""}
+function mchips(){var el=$("cats");el.innerHTML="";Object.keys(LANGS).forEach(function(k){var v=LANGS[k],b=document.createElement("button");b.className="chip"+(sel[v]?" on":"");b.textContent=k;b.onclick=function(){sel[v]=!sel[v];gen="Alle";mchips();gens();$("cust").classList.toggle("hide",!sel.x);info()};el.appendChild(b)})}
+function gens(){var lib=Object.keys(sel).filter(function(k){return sel[k]&&k!=="x"}),show=lib.length===1,o={},a=["Alle"];$("glab").classList.toggle("hide",!show);$("gens").classList.toggle("hide",!show);if(!show)return;ALL.forEach(function(s){if(s.l===lib[0]&&a.indexOf(s.g)<0)a.push(s.g)});a.forEach(function(x){o[x]=1});chips("gens",o,function(){return gen},function(k){gen=k})}
+try{$("ct").value=localStorage.getItem("custom")||""}catch(e){}
+$("ct").oninput=function(){try{localStorage.setItem("custom",this.value)}catch(e){}};
+mchips();gens();$("cust").classList.toggle("hide",!sel.x);
+
+chips("diffs",DIFFS,function(){return diff},function(k){diff=k});info();
+function shuf(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}return a}
+var cache={};
+function lookup(s,cb){var key=s.t+s.a;if(cache[key]!==undefined)return cb(cache[key]);var f="cb"+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement("script"),fin=false;
+function end(r){if(fin)return;fin=true;cache[key]=r;try{delete window[f]}catch(e){window[f]=null}sc.remove();cb(r)}
+window[f]=function(d){var r=(d.results||[]).filter(function(x){return x.previewUrl}),na=N(s.a),nt=N(s.t);
+var m=r.filter(function(x){var xa=N(x.artistName);return xa.length>1&&na.length>1&&(xa.indexOf(na)>-1||na.indexOf(xa)>-1)})[0]||r.filter(function(x){return N(x.trackName).indexOf(nt)>-1})[0];end(m||null)};
+sc.onerror=function(){end(null)};setTimeout(function(){end(null)},9000);
+sc.src="https://itunes.apple.com/search?term="+encodeURIComponent(s.t+" "+s.a)+"&media=music&entity=song&limit=10&country="+s.c+"&callback="+f;document.body.appendChild(sc)}
+$("go").onclick=function(){pool=getPool();if(!pool.length){$("info").textContent="Keine Songs in dieser Auswahl.";return}st=DIFFS[diff];queue=shuf(pool);qi=0;rnd=0;score=0;tries=0;$("menu").classList.add("hide");$("end").classList.add("hide");$("game").classList.remove("hide");nextRound()};
+function nextRound(){if(rnd>=10)return over();clearTimeout(timer);halt();$("ui").classList.add("hide");$("rev").classList.add("hide");$("load").classList.remove("hide");$("rd").textContent="Song "+(rnd+1)+"/10";$("sc").textContent="⭐ "+score;
+if(qi>=queue.length)return over();var s=queue[qi++];var go2=function(ok,r){if(!ok){if(++tries>25)return fail();return nextRound()}tries=0;song=s;song.r=r;if(r){aud.src=r.previewUrl;aud.load()}stage=0;slots=[];done=false;$("load").classList.add("hide");$("ui").classList.remove("hide");$("in").value="";$("sug").innerHTML="";draw()};if(s.k)prep(s,function(ok){go2(ok)});else lookup(s,function(r){go2(!!r,r)})}
+function fail(){$("load").textContent="Keine Songs ladbar. Prüfe die Internetverbindung, öffne die Datei im Browser und kontrolliere deine Links."}
+function fmt(x){return(x<1?x.toString().replace(".",","):Math.round(x))+" s"}
+function draw(){var tot=st[st.length-1],h="";for(var k=0;k<st.length;k++){var sl=slots[k];h+='<div class="slot'+(k===stage?" cur":"")+(sl&&sl.w?" x":"")+'">'+(sl?(sl.w?"✗ "+sl.t:"⏭ Übersprungen"):"")+"</div>"}$("slots").innerHTML=h;
+$("tot").textContent=fmt(tot);$("unl").style.width=st[stage]/tot*100+"%";$("fill").style.width="0";var b=$("bar");b.querySelectorAll(".mk").forEach(function(m){m.remove()});st.forEach(function(x,k){if(k<st.length-1){var m=document.createElement("div");m.className="mk";m.style.left=x/tot*100+"%";b.appendChild(m)}});
+$("skip").textContent=stage<st.length-1?"Überspringen (+"+fmt(st[stage+1]-st[stage]).replace(" s","")+" s)":"Aufgeben"}
+function startTimer(len){var t0=performance.now(),tot=st[st.length-1];clearTimeout(timer);timer=setTimeout(function(){halt();cancelAnimationFrame(raf);$("fill").style.width=len/tot*100+"%";$("play").textContent="▶"},len*1000);(function tick(){var e=(performance.now()-t0)/1000;$("fill").style.width=Math.min(e,len)/tot*100+"%";if(e<len)raf=requestAnimationFrame(tick)})()}
+function halt(){aud.pause();stopExt()}
+function play(){var len=st[stage];clearTimeout(timer);cancelAnimationFrame(raf);halt();$("play").textContent="⏸";if(song.k)return playExt(len,song);try{aud.currentTime=0}catch(e){}var on=function(){aud.removeEventListener("playing",on);startTimer(len)};aud.addEventListener("playing",on);var p=aud.play();if(p&&p.catch)p.catch(function(){$("play").textContent="▶"})}
+$("play").onclick=function(){if(done)return;play()};
+function advance(sl){if(done)return;slots[stage]=sl;if(stage>=st.length-1){draw();return finish(false)}stage++;draw()}
+$("skip").onclick=function(){advance({w:0})};
+function guess(v){if(done||!v.trim())return;var n=N(v);if(n===N(song.t)||n===N(song.t+song.a)){slots[stage]={w:0};finish(true)}else{advance({w:1,t:v.trim()})}$("in").value="";$("sug").innerHTML=""}
+$("guess").onclick=function(){guess($("in").value)};
+$("in").onkeydown=function(e){if(e.key==="Enter")guess($("in").value)};
+$("in").oninput=function(){var v=N(this.value),s=$("sug");s.innerHTML="";if(diff==="Experte"||v.length<2)return;pool.filter(function(x){return N(x.t+x.a).indexOf(v)>-1}).slice(0,5).forEach(function(x){var d=document.createElement("div");d.textContent=x.t+" – "+x.a;d.onclick=function(){$("in").value=x.t;s.innerHTML=""};s.appendChild(d)})};
+function finish(win){done=true;clearTimeout(timer);cancelAnimationFrame(raf);halt();var pts=win?st.length-stage:0;score+=pts;rnd++;$("sc").textContent="⭐ "+score;$("ui").classList.add("hide");var r=$("rev");r.classList.remove("hide");
+r.innerHTML='<img src="'+((song.r&&song.r.artworkUrl100)||"").replace("100x100","300x300")+'" alt=""><div class="big" style="color:'+(win?"var(--ac)":"var(--bad)")+'">'+(win?"+"+pts:"0")+'</div><h2 style="margin:4px 0">'+(win?"Richtig!":"Verloren")+'</h2><p><b>'+song.t+'</b><br><span style="color:var(--mu)">'+song.a+'</span></p><div class="row">'+(song.k?"":'<button class="sec" id="full">▶ 30 s anhören</button>')+'<button class="sec" id="cont" style="background:var(--ac);color:#06210f;border:0">'+(rnd<10?"Weiter":"Ergebnis")+'</button></div>';
+if($("full"))$("full").onclick=function(){if(aud.paused){aud.currentTime=0;aud.play();this.textContent="⏸ Stopp"}else{aud.pause();this.textContent="▶ 30 s anhören"}};$("cont").onclick=function(){aud.pause();nextRound()}}
+function over(){aud.pause();var key="b|"+selKey()+"|"+diff,b=0;try{b=+localStorage.getItem(key)||0;if(score>b){b=score;localStorage.setItem(key,b)}}catch(e){}
+$("game").classList.add("hide");var e=$("end");e.classList.remove("hide");e.innerHTML='<div class="big" style="color:var(--ac)">'+score+'</div><p style="color:var(--mu)">Punkte · '+diff+'<br>Rekord: '+Math.max(b,score)+'</p><button class="main" id="again">Zurück zum Menü</button>';
+$("again").onclick=function(){e.classList.add("hide");$("menu").classList.remove("hide");info()}}
+</script>
+</body>
+</html>
