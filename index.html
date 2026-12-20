@@ -131,16 +131,26 @@ mchips();gens();$("cust").classList.toggle("hide",!sel.x);
 chips("diffs",DIFFS,function(){return diff},function(k){diff=k});info();
 function shuf(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}return a}
 var cache={};
-function lookup(s,cb){var key=s.t+s.a;if(cache[key]!==undefined)return cb(cache[key]);var f="cb"+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement("script"),fin=false;
-function end(r){if(fin)return;fin=true;cache[key]=r;try{delete window[f]}catch(e){window[f]=null}sc.remove();cb(r)}
-window[f]=function(d){var r=(d.results||[]).filter(function(x){return x.previewUrl}),na=N(s.a),nt=N(s.t);
-var m=r.filter(function(x){var xa=N(x.artistName);return xa.length>1&&na.length>1&&(xa.indexOf(na)>-1||na.indexOf(xa)>-1)})[0]||r.filter(function(x){return N(x.trackName).indexOf(nt)>-1})[0];end(m||null)};
-sc.onerror=function(){end(null)};setTimeout(function(){end(null)},9000);
-sc.src="https://itunes.apple.com/search?term="+encodeURIComponent(s.t+" "+s.a)+"&media=music&entity=song&limit=10&country="+s.c+"&callback="+f;document.body.appendChild(sc)}
+var DBG={};
+function jsonp(url,cb,tag){var f="cb"+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement("script"),fin=false;
+function end(r,err){if(fin)return;fin=true;try{delete window[f]}catch(e){window[f]=null}sc.remove();if(err)DBG[tag]=(DBG[tag]||0)+1;cb(r)}
+window[f]=function(d){end(d)};sc.onerror=function(){end(null,1)};setTimeout(function(){end(null,1)},6000);
+sc.src=url+(url.indexOf("?")>-1?"&":"?")+"callback="+f;document.body.appendChild(sc)}
+function pick(r,s,tn,an){var na=N(s.a),nt=N(s.t);return r.filter(function(x){var xa=N(an(x));return xa.length>1&&na.length>1&&(xa.indexOf(na)>-1||na.indexOf(xa)>-1)})[0]||r.filter(function(x){return N(tn(x)).indexOf(nt)>-1})[0]}
+function lookup(s,cb){var key=s.t+s.a;if(cache[key])return cb(cache[key]);
+var done=function(r){if(r)cache[key]=r;cb(r)};
+jsonp("https://itunes.apple.com/search?term="+encodeURIComponent(s.t+" "+s.a)+"&media=music&entity=song&limit=10&country="+s.c,function(d){
+var r=d?(d.results||[]).filter(function(x){return x.previewUrl}):[],m=pick(r,s,function(x){return x.trackName},function(x){return x.artistName});
+if(m)return done(m);
+if(d)DBG.itunes_ohne_treffer=(DBG.itunes_ohne_treffer||0)+1;
+jsonp("https://api.deezer.com/search?output=jsonp&limit=10&q="+encodeURIComponent(s.t+" "+s.a),function(e){
+var r2=e&&e.data?e.data.filter(function(x){return x.preview}):[],m2=pick(r2,s,function(x){return x.title},function(x){return(x.artist&&x.artist.name)||""});
+if(e&&!m2)DBG.deezer_ohne_treffer=(DBG.deezer_ohne_treffer||0)+1;
+done(m2?{previewUrl:m2.preview,artworkUrl100:m2.album&&m2.album.cover_medium}:null)},"deezer_nicht_erreichbar")},"itunes_nicht_erreichbar")}
 $("go").onclick=function(){pool=getPool();if(!pool.length){$("info").textContent="Keine Songs in dieser Auswahl.";return}st=DIFFS[diff];queue=shuf(pool);qi=0;rnd=0;score=0;tries=0;$("menu").classList.add("hide");$("end").classList.add("hide");$("game").classList.remove("hide");nextRound()};
 function nextRound(){if(rnd>=10)return over();clearTimeout(timer);halt();$("ui").classList.add("hide");$("rev").classList.add("hide");$("load").classList.remove("hide");$("rd").textContent="Song "+(rnd+1)+"/10";$("sc").textContent="⭐ "+score;
-if(qi>=queue.length)return over();var s=queue[qi++];var go2=function(ok,r){if(!ok){if(++tries>25)return fail();return nextRound()}tries=0;song=s;song.r=r;if(r){aud.src=r.previewUrl;aud.load()}stage=0;slots=[];done=false;$("load").classList.add("hide");$("ui").classList.remove("hide");$("in").value="";$("sug").innerHTML="";draw()};if(s.k)prep(s,function(ok){go2(ok)});else lookup(s,function(r){go2(!!r,r)})}
-function fail(){$("load").textContent="Keine Songs ladbar. Prüfe die Internetverbindung, öffne die Datei im Browser und kontrolliere deine Links."}
+if(qi>=queue.length)return over();var s=queue[qi++];var go2=function(ok,r){if(!ok){if(++tries>12)return fail();return setTimeout(nextRound,300)}tries=0;song=s;song.r=r;if(r){aud.src=r.previewUrl;aud.load()}stage=0;slots=[];done=false;$("load").classList.add("hide");$("ui").classList.remove("hide");$("in").value="";$("sug").innerHTML="";draw()};if(s.k)prep(s,function(ok){go2(ok)});else lookup(s,function(r){go2(!!r,r)})}
+function fail(){$("load").innerHTML="Keine Songs ladbar.<br><small>Details: "+JSON.stringify(DBG)+"</small><br><br><button class=\"sec\" onclick=\"location.reload()\">Neu laden</button>"}
 function fmt(x){return(x<1?x.toString().replace(".",","):Math.round(x))+" s"}
 function draw(){var tot=st[st.length-1],h="";for(var k=0;k<st.length;k++){var sl=slots[k];h+='<div class="slot'+(k===stage?" cur":"")+(sl&&sl.w?" x":"")+'">'+(sl?(sl.w?"✗ "+sl.t:"⏭ Übersprungen"):"")+"</div>"}$("slots").innerHTML=h;
 $("tot").textContent=fmt(tot);$("unl").style.width=st[stage]/tot*100+"%";$("fill").style.width="0";var b=$("bar");b.querySelectorAll(".mk").forEach(function(m){m.remove()});st.forEach(function(x,k){if(k<st.length-1){var m=document.createElement("div");m.className="mk";m.style.left=x/tot*100+"%";b.appendChild(m)}});
