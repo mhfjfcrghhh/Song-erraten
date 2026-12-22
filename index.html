@@ -2,8 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Erkannt – Die Quiz-Plattform</title>
-<meta name="description" content="Erkannt – Quizwelten für Musik, Allgemeinwissen und mehr. Alleine oder gemeinsam spielen.">
+<title>Erkannt</title>
 <meta name="theme-color" content="#0e0e10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -162,10 +161,6 @@ button,input,textarea{touch-action:manipulation}
 .crow button{grid-row:1;grid-column:2;padding:10px 16px;font-size:14px;flex:none}
 .crow button:disabled{opacity:.45}
 html{scroll-behavior:smooth}
-:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
-button,input,textarea{-webkit-tap-highlight-color:transparent}
-button{touch-action:manipulation}
-#splash{min-height:100vh;min-height:100dvh}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .rv{display:flex;flex-direction:column;align-items:center;--g:rgba(30,215,96,.30)}
 .rv.lose{--g:rgba(255,90,95,.24)}
@@ -208,20 +203,19 @@ button{touch-action:manipulation}
 .srow .sbox:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px rgba(30,215,96,.15)}
 .slot em.x{color:var(--bad)}
 #ui:not(.hide),#rev:not(.hide),#load:not(.hide){animation:rise .45s cubic-bezier(.2,.8,.2,1)}
-.quizAnswers{display:grid;gap:10px}.playerboard{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.playerchip{padding:7px 10px;border:1px solid var(--bd);border-radius:999px;background:var(--card);font-size:12px;color:var(--mu)}.playerchip.active{border-color:var(--ac);color:var(--tx);background:color-mix(in srgb,var(--ac) 12%,var(--card))}.playerfields input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);font:inherit}.quizAnswers button{width:100%;text-align:left;padding:16px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font-size:16px;cursor:pointer}.quizAnswers button.correct{border-color:#1ed760;background:#12301d}.quizAnswers button.wrong{border-color:#ff5a5f;background:#32191b}.quizAnswers button:disabled{opacity:1}.quizAnswers button:disabled:not(.correct):not(.wrong){opacity:.55}
 button{transition:transform .15s,background .2s,opacity .2s,border-color .2s}
 button:not(#play):active{transform:scale(.97)}
 </style>
 </head>
 <body>
-<div id="splash"><div class="vinyl big"><i></i></div><div class="wm">Erkannt<b>.</b></div><p>Wissen. Musik. Wettbewerb.</p><button class="main" id="enter">Los geht’s</button></div>
+<div id="splash"><div class="vinyl big"><i></i></div><div class="wm">Erkannt<b>.</b></div><p>Hör genau hin. Rate alles.</p><button class="main" id="enter">Los geht’s</button></div>
 <main>
 
 <section id="home">
 <div class="hh"><p>Erkannt.</p><h2>Was spielen wir?</h2></div>
 <div class="cards" id="cards"></div>
 </section>
-<div id="toast" role="status" aria-live="polite"></div>
+<div id="toast"></div>
 <section id="menu" class="hide"><button class="back" id="back">← Alle Spiele</button>
 <h1><span>Songs erraten</span></h1>
 <div class="lab">Sprachen (mehrere möglich)</div>
@@ -236,24 +230,6 @@ button:not(#play):active{transform:scale(.97)}
 <div class="dock"><div class="sum" id="info"></div><button class="main" id="go">Spiel starten</button><div class="bst" id="best"></div></div>
 </section>
 
-<section id="quizSetup" class="hide">
-<button class="back" id="quizBack">← Alle Spiele</button>
-<h1><span>Allgemeinwissen</span></h1>
-<p class="msg" style="padding:0 0 12px">Wähle deine Runde. Ohne Anmeldung direkt losspielen.</p>
-<div class="lab">Spieler</div><div class="strip" id="quizPlayersMode"></div>
-<div id="quizPlayerNames" class="hide" style="display:grid;gap:8px;margin:10px 0 16px"></div>
-<div class="lab">Kategorie</div><div class="strip" id="quizCats"></div>
-<div class="lab">Schwierigkeit</div><div class="strip" id="quizDiffs"></div>
-<div class="lab">Anzahl Fragen</div><div class="strip" id="quizRounds"></div>
-<div class="dock"><div class="sum" id="quizInfo">Fragen werden gemischt.</div><button class="main" id="quizStart">Quiz starten</button><div class="bst" id="quizBest"></div></div>
-</section>
-<section id="quizGame" class="hide">
-<div class="top"><button class="back" id="quizQuit">← Beenden</button><span id="quizProgress"></span><span id="quizScore">★ 0</span></div>
-<div class="bar"><div class="fill" id="quizTimerFill" style="width:100%"></div></div>
-<div class="lab" id="quizCategory"></div><div class="playerboard" id="quizPlayerBoard"></div><h2 id="quizQuestion" style="font-size:25px;line-height:1.2;margin:24px 0"></h2>
-<div id="quizAnswers" class="quizAnswers"></div><p id="quizFeedback" class="msg" aria-live="polite"></p>
-<button class="main" id="quizNext" disabled>Weiter</button>
-</section>
 <section id="catalog" class="hide">
 <button class="back" id="cback">← Zurück</button>
 <h1><span>Songkatalog</span></h1>
@@ -275,7 +251,7 @@ button:not(#play):active{transform:scale(.97)}
 <div class="srow"><div class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b8b98" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="in" placeholder="Wie heißt der Song?" autocomplete="off" autocapitalize="off" spellcheck="false"></div><button class="sec" id="skip"></button></div>
 <div id="sug"></div>
 <button class="main" id="guess" style="margin-top:12px">Raten</button>
-<div class="msg" id="aerr" role="status" aria-live="polite" style="padding:10px 0;color:var(--bad);font-size:13px"></div>
+<div class="msg" id="aerr" style="padding:10px 0;color:var(--bad);font-size:13px"></div>
 <div class="slots" id="slots"></div>
 </div>
 <div id="rev" class="res hide"></div>
@@ -404,7 +380,7 @@ P("16 marzo~Achille Lauro|21 grammi~Fedez|A fari spenti~Elodie|Ali sporche~Coez|
 P("4 marzo 1943~Lucio Dalla|Acqua azzurra, acqua chiara~Lucio Battisti|Adesso tu~Eros Ramazzotti|Amor mio~Mina|Amore che vieni, amore che vai~Fabrizio De André|Anche per te~Lucio Battisti|Ancora ancora ancora~Mina|Baciami ancora~Jovanotti|Benvenuto~Laura Pausini|Bocca di Rosa~Fabrizio De André|Bollicine~Vasco Rossi|Brava~Mina|C'è chi dice no~Vasco Rossi|Canzone dell'amore perduto~Fabrizio De André|Ciao mamma~Jovanotti|Città vuota~Mina|Come è profondo il mare~Lucio Dalla|Con il nastro rosa~Lucio Battisti|Cose della vita~Eros Ramazzotti & Tina Turner|Creuza de mä~Fabrizio De André|Disperato erotico stomp~Lucio Dalla|Don Raffaè~Fabrizio De André|Dove c'è musica~Eros Ramazzotti|E penso a te~Lucio Battisti|E se domani~Mina|Fuoco nel fuoco~Eros Ramazzotti|Futura~Lucio Dalla|Gli angeli~Vasco Rossi|Il pescatore~Fabrizio De André|Il testamento di Tito~Fabrizio De André|In assenza di te~Laura Pausini|Incancellabile~Laura Pausini|L'aurora~Eros Ramazzotti|L'emozione non ha voce~Adriano Celentano|La canzone di Marinella~Fabrizio De André|La collina dei ciliegi~Lucio Battisti|La guerra di Piero~Fabrizio De André|La sera dei miracoli~Lucio Dalla|Liberi liberi~Vasco Rossi|Limpido~Laura Pausini & Kylie Minogue|Mi fido di te~Jovanotti|Mi sei scoppiato dentro il cuore~Mina|Non ho mai smesso~Laura Pausini|Più bella cosa~Eros Ramazzotti|Primavera in anticipo~Laura Pausini|Se bastasse una canzone~Eros Ramazzotti|Serenata rap~Jovanotti|Simili~Laura Pausini|Stella gemella~Eros Ramazzotti|Stupendo~Vasco Rossi|Svalutation~Adriano Celentano|Tensione evolutiva~Jovanotti|Terra promessa~Eros Ramazzotti|Un'emozione per sempre~Eros Ramazzotti|Un senso~Vasco Rossi|Una canzone per te~Vasco Rossi|Una carezza in un pugno~Adriano Celentano|Una storia importante~Eros Ramazzotti|Vado al massimo~Vasco Rossi|Via del Campo~Fabrizio De André","us","it","Klassiker"),
 P("Guardando il cielo~Arisa|Happy Hour~Ligabue|Il giorno di dolore che uno ha~Ligabue|L'amore conta~Ligabue|L'amore è un'altra cosa~Arisa|Le donne lo sanno~Ligabue|Meraviglioso amore mio~Arisa|Non è tempo per noi~Ligabue|Questa è la mia vita~Ligabue|Tra palco e realtà~Ligabue","us","it","Weitere Hits"),
 P("A-N-N-A~Freundeskreis|Esperanto~Freundeskreis|Mit Dir~Freundeskreis|Leg dein Ohr auf die Schiene der Geschichte~Freundeskreis|Türlich, türlich~Das Bo|Ich rap für~Das Bo|Hände hoch~Fünf Sterne deluxe|Dein Herz schlägt schneller~Fünf Sterne deluxe|Willst du mit mir gehn~Fünf Sterne deluxe|Geboren~Die Orsons|Schwung in die Kiste~Die Orsons|Ventilator~Die Orsons|Streichelzoo~Die Orsons|Ich bin schwarz~Nura|Chaya~Nura|Was ich meine~Nura|Sommer meines Lebens~AchtVier|Dreh den Swag auf~Money Boy|Choices~Money Boy|Monte Carlo~Money Boy|Glo Up~Money Boy|Lambo~Money Boy|Gib mir mehr~Eunique|Check~Eunique|Wir sind~Eunique|Auf die guten alten Zeiten~Eunique|Küss mich~Eunique|Niemals~Jazeek|Superstars~Jazeek|Playboybunnies~Jazeek|Bae~Jazeek|2002~Jazeek|Lass sie gehn~Jazeek|Wackelkontakt~Oimara|Blaue Augen~Irie Révoltés|Fäuste hoch~Irie Révoltés|Antifaschist~Irie Révoltés|Allez~Irie Révoltés|Soleil~Irie Révoltés|La paix~Irie Révoltés|Auge um Auge~Irie Révoltés|Lass mich los~Irie Révoltés|Flugzeuge im Bauch~Olli Schulz|Wenn es gut ist~Olli Schulz|So muss es beginnen~Olli Schulz|Kleiner Bär~Olli Schulz|Dann schlägt dein Herz~Olli Schulz|Mach den Bibo~Olli Schulz|Ich dachte, du bist ein Mensch~Olli Schulz","de","de","Weitere Hits"),
-P("Casanova~Bausa|Sommer~Bonez MC & RAF Camora|Juli~Shindy|Roli~Shindy|1999~Trettmann|New York~Trettmann|Rückenwind~Kontra K|C'est la vie~SXTN|Er will Sex~SXTN|Gib ihm~SXTN|Bist du down?~Loredana|Sonnenbrille~Loredana|Cataleya~Samra|Harami~Samra|Rohdiamant~Samra|Wieder Lila~Samra & Capital Bra|Nummer 1~Azet|Qa bone~Azet|Fast Life~Azet|Kriminell~Azet|Kokain~Miami Yacine|Bon Voyage~Miami Yacine|Ohne dich~Mero|Kein Schlaf~Ufo361|Nice Girl 2.0~Ufo361|Allein sein~Ufo361|Für die Gang~Ufo361|Emotions~Ufo361|Beverly Hills~Ufo361|Stay High~Ufo361|Tiffany~Ufo361|Gib Gas~Gzuz|Was hast du gedacht~Gzuz|CL500~Gzuz|Warum~Gzuz|Optimal~Gzuz|Drück Drück~Gzuz|Millionär~Gzuz & Bonez MC|Wieder Lila~Nimo|Heute mit mir~Nimo|Nie wieder~Nimo|Zart~Nimo|LFR~Nimo|Kein Schlaf~Nimo|Blocka~Nimo|Wie Falco~Nimo","de","de","Deutschrap alt (2017–21)"),
+P("Casanova~Bausa|Sommer~Bonez MC & RAF Camora|Juli~Shindy|Roli~Shindy|1999~Trettmann|New York~Trettmann|Rückenwind~Kontra K|C'est la vie~SXTN|Er will Sex~SXTN|Gib ihm~ప్రSXTN|Bist du down?~Loredana|Sonnenbrille~Loredana|Cataleya~Samra|Harami~Samra|Rohdiamant~Samra|Wieder Lila~Samra & Capital Bra|Nummer 1~Azet|Qa bone~Azet|Fast Life~Azet|Kriminell~Azet|Kokain~Miami Yacine|Bon Voyage~Miami Yacine|Ohne dich~Mero|Kein Schlaf~Ufo361|Nice Girl 2.0~Ufo361|Allein sein~Ufo361|Für die Gang~Ufo361|Emotions~Ufo361|Beverly Hills~Ufo361|Stay High~Ufo361|Tiffany~Ufo361|Gib Gas~Gzuz|Was hast du gedacht~Gzuz|CL500~Gzuz|Warum~Gzuz|Optimal~Gzuz|Drück Drück~Gzuz|Millionär~Gzuz & Bonez MC|Wieder Lila~Nimo|Heute mit mir~Nimo|Nie wieder~Nimo|Zart~Nimo|LFR~Nimo|Kein Schlaf~Nimo|Blocka~Nimo|Wie Falco~Nimo","de","de","Deutschrap alt (2017–21)"),
 P("RADW~Haftbefehl|Wie zuhause~Marteria|Chemie Chemie Ya~Deichkind|Bon Voyage~Deichkind|King of Raop~Cro|Palmen aus Gold~Kollegah & Farid Bang|Dynamit~Kollegah|Alpha~Kollegah|Genozid~Kollegah|Jung Brutal Gutaussehend~Kollegah & Farid Bang|Gangsta Rap Kings~Farid Bang & Kollegah|Banger Musik~Farid Bang|Asozialer Marokkaner~Farid Bang|Teufelskreis~Casper|Der Druck steigt~K.I.Z|Urlaub fürs Gehirn~K.I.Z|Ich könnte deine Mutter oder deine Schwester sein~K.I.Z|Freier Fall~K.I.Z|Der letzte Tag~Prinz Pi|Kompass ohne Norden~Prinz Pi|Laura~Prinz Pi|Keine Liebe~Prinz Pi|Du hast mein Herz gebrochen~Prinz Pi|Letzte Liebe~Prinz Pi|Wunderschön~Prinz Pi|100x~Prinz Pi|Pures Gold~Megaloh|Dr. Cooper~Megaloh|Endlich unendlich~Megaloh|Regenmacher~Megaloh|Wer hat die Angst~Megaloh|Mittelweg~Disarstar|Rolex für alle~Disarstar|Siamo tutti~Disarstar|Trauma~Disarstar|Lass die Affen aus'm Zoo~Deichkind|Hauptsache nichts mit Menschen~Deichkind|In der Natur~Deichkind","de","de","Deutschrap 2010–16"),
 P("Ferrari~Edo Saiya|Sorry~Edo Saiya|Tamagotchi~Edo Saiya|Lauf!~Edo Saiya|Auch im Bentley wird geweint~Juju|Winter in Berlin~Juju|Bling Bling~Juju|Leben lang~Juju|Liebe Grüsse~Ski Aggu & Joost|Anders~Ski Aggu|Gib ihm~Shirin David|Lieben wir~Shirin David|90-60-111~Shirin David|Ich darf das~Shirin David|On Off~Shirin David feat. Maître Gims|Ho~Shirin David|Rio~Shirin David|Flieg~Shirin David","de","de","Deutschrap neu (ab 2022)"),
 P("Reelin' in the Years~Steely Dan|Do It Again~Steely Dan|Speak to Me~Pink Floyd|Memory Motel~The Rolling Stones|Pinball Wizard~The Who|Eagle~ABBA","us","en","Klassiker 60er & 70er")
@@ -491,7 +467,7 @@ function playExt(len,s){pend=function(){startTimer(st[stage])};if(s.k==="yt"){yt
 function stopExt(){pend=null;if(!song||!song.k)return;try{if(song.k==="yt")yt.pauseVideo();else if(song.k==="sc")sc.pause();else sp.pause()}catch(e){}}
 var DIFFS={"Super leicht":[3,6,10,20,30],"Leicht":[1,3,6,10,15],"Mittel":[0.5,1,5,10],"Schwer":[0.5,1,3,5],"Super schwer":[0.25,0.5,1,2],"Experte":[0.2,0.5,1]};
 var $=function(i){return document.getElementById(i)};
-var N=function(s){return String(s||"").toLowerCase().replace(/ß/g,"ss").replace(/æ/g,"ae").replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")};
+var N=function(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")};
 var cat="🌍 Weltsprache",diff="Mittel",gen="Alle",pool,st,queue,qi,rnd,score,song,stage,slots,done,timer,raf,tries;
 var used={},arts=[],DYN=[],CAT=[],sid=0,results=[],ROUNDS=10,LH=$("load").innerHTML;
 var aud=new Audio();aud.preload="auto";var SIL="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==",lastBlob=null;
@@ -642,43 +618,11 @@ var GAMES=[{id:"songs",n:"Songs erraten",d:"Ein paar Sekunden hören, Titel find
 {id:"cover",n:"Cover erraten",d:"Welches Album steckt dahinter?",c:"#f472b6"},
 {id:"film",n:"Filme erraten",d:"Szene oder Soundtrack – welcher Film?",c:"#fb923c"},
 {id:"land",n:"Länder & Flaggen",d:"Karte, Flagge, Hauptstadt.",c:"#38bdf8"},
-{id:"quiz",n:"Allgemeinwissen",d:"Wissen testen – von Weltall bis Geschichte.",c:"#c084fc",ok:1}];
+{id:"quiz",n:"Quiz",d:"Allgemeinwissen gegen die Zeit.",c:"#c084fc"}];
 var tt;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},2200)}
-function openGame(g){if(!g.ok)return toast("„"+g.n+"“ kommt bald.");$("home").classList.add("hide");window.scrollTo(0,0);if(g.id==="quiz"){$("quizSetup").classList.remove("hide");renderQuizSetup();return}if(g.id==="songs"){$("menu").classList.remove("hide");info()}}
+function openGame(g){if(!g.ok)return toast("„"+g.n+"“ kommt bald.");$("home").classList.add("hide");$("menu").classList.remove("hide");window.scrollTo(0,0);info()}
 function renderHome(){var el=$("cards");el.innerHTML="";GAMES.forEach(function(g){var b=document.createElement("button");b.className="gc"+(g.feat?" feat":"")+(g.ok?"":" soon");b.style.setProperty("--c",g.c);
 b.innerHTML=(g.feat?'<div class="vinyl"><i></i></div>':'<div class="ico">'+IC[g.id]+'</div>')+(g.ok?"":'<span class="pill">Bald</span>')+'<div class="gt"><b>'+g.n+'</b><span>'+g.d+'</span></div>';b.onclick=function(){openGame(g)};el.appendChild(b)})}
-
-// Eigenständiger Allgemeinwissen-Modus: getrennte Einstellungen, Fragen und Wertung.
-var QUIZ_BANK=[
-{c:"Geografie",d:1,q:"Welche Stadt ist die Hauptstadt von Australien?",a:["Sydney","Canberra","Melbourne","Perth"],k:1},
-{c:"Natur",d:1,q:"Welches Tier ist das größte heute lebende Säugetier?",a:["Afrikanischer Elefant","Blauwal","Giraffe","Walhai"],k:1},
-{c:"Wissenschaft",d:1,q:"Wie viele Planeten hat unser Sonnensystem?",a:["7","8","9","10"],k:1},
-{c:"Geschichte",d:1,q:"In welchem Jahr fiel die Berliner Mauer?",a:["1987","1988","1989","1990"],k:2},
-{c:"Wissen",d:1,q:"Wie viele Seiten hat ein Würfel?",a:["4","6","8","12"],k:1},
-{c:"Geografie",d:2,q:"Welcher Fluss fließt durch Budapest?",a:["Rhein","Donau","Seine","Elbe"],k:1},
-{c:"Wissenschaft",d:2,q:"Welches chemische Symbol hat Gold?",a:["Go","Gd","Au","Ag"],k:2},
-{c:"Geschichte",d:2,q:"Wer war der erste Mensch auf dem Mond?",a:["Buzz Aldrin","Juri Gagarin","Neil Armstrong","Michael Collins"],k:2},
-{c:"Natur",d:2,q:"Wie nennt man den Vorgang, bei dem Pflanzen Lichtenergie nutzen?",a:["Gärung","Photosynthese","Osmose","Verdunstung"],k:1},
-{c:"Wissen",d:2,q:"Welches Land hat die Ahornblatt-Flagge?",a:["Kanada","Dänemark","Österreich","Finnland"],k:0},
-{c:"Geografie",d:3,q:"Welcher Staat hat die längste Küstenlinie der Welt?",a:["Russland","Indonesien","Kanada","Australien"],k:2},
-{c:"Wissenschaft",d:3,q:"Welches Teilchen trägt eine negative elektrische Ladung?",a:["Proton","Neutron","Elektron","Photon"],k:2},
-{c:"Geschichte",d:3,q:"Welche antike Stadt wurde beim Ausbruch des Vesuvs verschüttet?",a:["Athen","Pompeji","Sparta","Korinth"],k:1},
-{c:"Natur",d:3,q:"Wie viele Kammern hat das Herz eines Oktopus?",a:["Zwei","Drei","Vier","Fünf"],k:1},
-{c:"Wissen",d:3,q:"Welche Sprache hat weltweit die meisten Muttersprachler?",a:["Englisch","Spanisch","Hindi","Mandarin-Chinesisch"],k:3},
-{c:"Wissenschaft",d:2,q:"Was misst die Einheit Hertz?",a:["Energie","Frequenz","Leistung","Spannung"],k:1},
-{c:"Geografie",d:2,q:"Auf welchem Kontinent liegt Suriname?",a:["Afrika","Asien","Südamerika","Europa"],k:2},
-{c:"Natur",d:1,q:"Wie viele Beine hat eine Spinne?",a:["6","8","10","12"],k:1}
-];
-var quizCategory="Alle",quizDifficulty=2,quizRoundCount=10,quizQuestions=[],quizIndex=0,quizPoints=0,quizLocked=false,quizClock=null,quizSeconds=15;
-var quizPlayerCount=1,quizRoster=[],quizTurn=0,quizScores=[];
-function makeChips(id,items,current,choose){var el=$(id);el.innerHTML="";items.forEach(function(v){var b=document.createElement("button");b.className="chip"+(v.value===current?" on":"");b.textContent=v.label;b.onclick=function(){choose(v.value);makeChips(id,items,v.value,choose)};el.appendChild(b)})}
-function renderQuizSetup(){makeChips("quizPlayersMode",[{label:"Alleine",value:1},{label:"2 Spieler",value:2},{label:"3 Spieler",value:3},{label:"4 Spieler",value:4}],quizPlayerCount,function(v){quizPlayerCount=v;renderQuizSetup()});var pn=$("quizPlayerNames");pn.classList.toggle("hide",quizPlayerCount===1);pn.innerHTML="";pn.classList.add("playerfields");if(quizPlayerCount>1){for(var pi=0;pi<quizPlayerCount;pi++){var inp=document.createElement("input");inp.type="text";inp.maxLength=18;inp.placeholder="Name Spieler "+(pi+1);inp.value=quizRoster[pi]||"";inp.setAttribute("aria-label","Name Spieler "+(pi+1));(function(ix){inp.oninput=function(){quizRoster[ix]=this.value}})(pi);pn.appendChild(inp)}}makeChips("quizCats",["Alle","Wissen","Geografie","Natur","Geschichte","Wissenschaft"].map(function(x){return{label:x,value:x}}),quizCategory,function(v){quizCategory=v;renderQuizSetup()});makeChips("quizDiffs",[{label:"Leicht",value:1},{label:"Mittel",value:2},{label:"Schwer",value:3}],quizDifficulty,function(v){quizDifficulty=v;renderQuizSetup()});makeChips("quizRounds",[5,10,15].map(function(x){return{label:x+" Fragen",value:x}}),quizRoundCount,function(v){quizRoundCount=v;renderQuizSetup()});var best=0;try{best=+(localStorage.getItem("erkannt_quiz_best_"+quizDifficulty)||0)}catch(e){}$("quizBest").textContent=best?"Dein Rekord: "+best+" Punkte":"Noch kein Rekord – leg los!";$("quizInfo").textContent="Kategorie: "+quizCategory+" · "+({1:"Leicht",2:"Mittel",3:"Schwer"}[quizDifficulty])+" · "+quizRoundCount+" Fragen"}
-function startQuiz(){var preferred=QUIZ_BANK.filter(function(q){return q.d===quizDifficulty&&(quizCategory==="Alle"||q.c===quizCategory)}),pool=preferred.slice();if(quizCategory!=="Alle"&&pool.length<quizRoundCount){QUIZ_BANK.filter(function(q){return q.c===quizCategory&&!pool.includes(q)}).forEach(function(q){pool.push(q)})}if(pool.length<quizRoundCount){QUIZ_BANK.filter(function(q){return !pool.includes(q)}).forEach(function(q){pool.push(q)})}quizQuestions=shuf(pool).slice(0,Math.min(quizRoundCount,pool.length));quizIndex=0;quizPoints=0;quizTurn=0;quizScores=[];for(var pi=0;pi<quizPlayerCount;pi++){quizScores.push({name:(quizRoster[pi]||"").trim()||"Spieler "+(pi+1),points:0,correct:0})}$("quizSetup").classList.add("hide");$("quizGame").classList.remove("hide");showQuizQuestion()}
-function showQuizQuestion(){clearInterval(quizClock);quizLocked=false;var q=quizQuestions[quizIndex];$("quizProgress").textContent=(quizIndex+1)+" / "+quizQuestions.length;$("quizScore").textContent="★ "+quizPoints;$("quizCategory").textContent=q.c+(quizPlayerCount>1?" · Am Zug: "+quizScores[quizTurn%quizScores.length].name:"");$("quizQuestion").textContent=q.q;var pb=$("quizPlayerBoard");if(pb){pb.innerHTML="";quizScores.forEach(function(pl,ix){var chip=document.createElement("span");chip.className="playerchip"+(ix===quizTurn%quizScores.length&&quizPlayerCount>1?" active":"");chip.textContent=pl.name+" · "+pl.points;pb.appendChild(chip)})}$("quizFeedback").textContent="";$("quizNext").disabled=true;$("quizNext").textContent=quizIndex===quizQuestions.length-1?"Ergebnis anzeigen":"Weiter";var el=$("quizAnswers");el.innerHTML="";q.a.forEach(function(a,i){var b=document.createElement("button");b.textContent=a;b.onclick=function(){answerQuiz(i)};el.appendChild(b)});quizSeconds=15;$("quizTimerFill").style.width="100%";quizClock=setInterval(function(){quizSeconds--;$("quizTimerFill").style.width=Math.max(0,quizSeconds/15*100)+"%";if(quizSeconds<=0)answerQuiz(-1)},1000)}
-function answerQuiz(i){if(quizLocked)return;quizLocked=true;clearInterval(quizClock);var q=quizQuestions[quizIndex],bs=$("quizAnswers").children;Array.prototype.forEach.call(bs,function(b,j){b.disabled=true;if(j===q.k)b.classList.add("correct");else if(j===i)b.classList.add("wrong")});if(i===q.k){var gained=quizDifficulty===3?3:quizDifficulty===2?2:1;quizPoints+=gained;quizScores[quizTurn%quizScores.length].points+=gained;quizScores[quizTurn%quizScores.length].correct++;$("quizFeedback").textContent="Richtig! +"+gained+" Punkte"}else{$("quizFeedback").textContent=i<0?"Zeit abgelaufen. Richtig wäre: "+q.a[q.k]:"Leider falsch. Richtig ist: "+q.a[q.k]}$("quizScore").textContent="★ "+quizPoints;$("quizNext").disabled=false}
-function endQuiz(){clearInterval(quizClock);$("quizGame").classList.add("hide");$("end").classList.remove("hide");var key="erkannt_quiz_best_"+quizDifficulty,best=0;try{if(quizPlayerCount===1){best=+(localStorage.getItem(key)||0);if(quizPoints>best){best=quizPoints;localStorage.setItem(key,best)}}}catch(e){}var ranking=quizScores.slice().sort(function(a,b){return b.points-a.points});var rankHtml=quizPlayerCount>1?'<div style="text-align:left;margin:18px auto;max-width:420px">'+ranking.map(function(pl,ix){return '<div class="ri"><span class="ok">'+(ix+1)+'.</span><div><b>'+esc(pl.name)+'</b><small>'+pl.points+' Punkte · '+pl.correct+' richtige Antworten</small></div></div>'}).join('')+'</div>':'<p style="color:var(--mu)">Dein Rekord: '+best+' Punkte</p>';$ ("end").innerHTML='<div class="big" style="color:var(--ac)">'+quizPoints+'</div><p style="color:var(--mu)">Gesamtpunkte · '+quizQuestions.length+' Fragen</p><h2>'+(quizPlayerCount>1?'Runde beendet!':'Quiz beendet!')+'</h2>'+rankHtml+'<div class="row"><button class="sec" id="quizMenuEnd">Einstellungen</button><button class="main" id="quizAgain" style="margin-top:0">Nochmal</button></div>';$("quizAgain").onclick=function(){$("end").classList.add("hide");$("quizSetup").classList.remove("hide");startQuiz()};$("quizMenuEnd").onclick=function(){$("end").classList.add("hide");$("quizSetup").classList.remove("hide");renderQuizSetup()}}
-$("quizStart").onclick=startQuiz;$("quizNext").onclick=function(){if(quizIndex>=quizQuestions.length-1)endQuiz();else{quizIndex++;quizTurn++;showQuizQuestion()}};$("quizBack").onclick=function(){$("quizSetup").classList.add("hide");$("home").classList.remove("hide")};$("quizQuit").onclick=function(){clearInterval(quizClock);$("quizGame").classList.add("hide");$("quizSetup").classList.remove("hide");renderQuizSetup()};
-
 renderHome();
 $("back").onclick=function(){$("menu").classList.add("hide");$("home").classList.remove("hide");window.scrollTo(0,0)};
 $("quit").onclick=function(){sid++;window.scrollTo(0,0);halt();clearTimeout(timer);cancelAnimationFrame(raf);$("game").classList.add("hide");$("menu").classList.remove("hide");info()};
